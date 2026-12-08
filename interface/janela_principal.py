@@ -12,6 +12,8 @@ from interface.aba_unidades import AbaUnidades
 from interface.aba_consulta import AbaConsulta
 from interface.aba_historico import AbaHistorico
 
+from interface.aba_entrada import AbaEntrada
+from interface.aba_transferencia import AbaTransferencia
 
 class AbaPlaceholder(QWidget):
     """Exibe uma mensagem enquanto a aba está em desenvolvimento."""
@@ -49,16 +51,20 @@ class JanelaPrincipal(QMainWindow):
 
         self.criar_abas()
 
+    
     def criar_abas(self):
         self.aba_unidades = AbaUnidades(self.rede)
         self.aba_consulta = AbaConsulta(self.rede)
         self.aba_historico = AbaHistorico(self.rede)
 
+        # Abas responsáveis pela movimentação do estoque.
+        self.aba_entrada = AbaEntrada(self.rede)
+        self.aba_transferencia = AbaTransferencia(self.rede)
+
         self.abas.addTab(self.aba_unidades, "Unidades")
         self.abas.addTab(AbaProdutos(), "Produtos")
-        self.abas.addTab(AbaPlaceholder("Entrada"), "Entrada")
-        self.abas.addTab(
-            AbaPlaceholder("Transferência"), "Transferência"
-        )
+        self.abas.addTab(self.aba_entrada, "Entrada")
+        self.abas.addTab(self.aba_transferencia, "Transferência")
         self.abas.addTab(self.aba_consulta, "Consulta")
         self.abas.addTab(self.aba_historico, "Histórico")
+

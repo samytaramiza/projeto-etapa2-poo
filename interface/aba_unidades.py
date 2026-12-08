@@ -178,9 +178,6 @@ class AbaUnidades(QWidget):
 
             self.rede.remover_unidade(unidade)
 
-            if isinstance(unidade, Filial):
-                unidade.matriz.remover_filial(unidade)
-
             self.atualizar_tabela()
             self.atualizar_matrizes()
 
