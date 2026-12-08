@@ -1,4 +1,4 @@
-from dataclasse import dataclass
+from dataclasses import dataclass
 from datetime import datetime
 
 # object sendo utilizado temporariamente, pois não foi definido o tipo de produto, origem e destino.
@@ -21,7 +21,7 @@ class Rede:
 
     # Permite consultar as unidades cadastradas
     @property
-    def produtos(self) -> tuple:
+    def unidades(self) -> tuple:
         return tuple(self._unidades)
     
     # Permite consultar os produtos cadastrados
