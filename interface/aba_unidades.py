@@ -46,10 +46,10 @@ class AbaUnidades(QWidget):
         botoes = QHBoxLayout()
 
         btn_cadastrar = QPushButton("Cadastrar")
-        btn_cadastrar.clicked.connect(self.cadastrar_unidade)
+        btn_cadastrar.clicked.connect(self.adicionar_unidade)
 
         btn_excluir = QPushButton("Excluir selecionada")
-        btn_excluir.clicked.connect(self.excluir_unidade)
+        btn_excluir.clicked.connect(self.remover_unidade)
 
         botoes.addWidget(btn_cadastrar)
         botoes.addWidget(btn_excluir)
