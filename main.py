@@ -8,7 +8,6 @@ from interface.janela_principal import JanelaPrincipal
 
 
 def main():
-
     app = QApplication(sys.argv)
 
     rede = Rede()
