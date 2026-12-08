@@ -123,9 +123,6 @@ class AbaUnidades(QWidget):
                 unidade = Filial(nome, endereco, matriz)
 
             if not hasattr(self.rede, "adicionar_unidade"):
-                if isinstance(unidade, Filial):
-                    unidade.matriz.remover_filial(unidade)
-
                 QMessageBox.information(
                     self, "Integração pendente",
                     "O cadastro depende do método "
