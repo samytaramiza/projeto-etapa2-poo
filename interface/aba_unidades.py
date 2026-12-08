@@ -96,7 +96,7 @@ class AbaUnidades(QWidget):
                 linha, 2, QTableWidgetItem(unidade.tipo)
             )
 
-    def cadastrar_unidade(self):
+    def adicionar_unidade(self):
         nome = self.nome.text().strip()
         endereco = self.endereco.text().strip()
 
@@ -148,7 +148,7 @@ class AbaUnidades(QWidget):
         except Exception as erro:
             QMessageBox.warning(self, "Erro", str(erro))
 
-    def excluir_unidade(self):
+    def remover_unidade(self):
         linha = self.tabela.currentRow()
 
         if linha < 0:
