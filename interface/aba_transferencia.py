@@ -61,11 +61,19 @@ class AbaTransferencia(QWidget):
 
         if origem is None or destino is None or produto is None:
             QMessageBox.warning(
-                self, "Atenção",
+                self,
+                "Atenção",
                 "Selecione origem, destino e produto."
             )
             return
 
+        if origem == destino:
+            QMessageBox.warning(
+                self,
+                "Atenção",
+                "A unidade de origem e destino devem ser diferentes."
+        )
+            return
         try:
             self.rede.transferir(
                 origem,
@@ -74,8 +82,11 @@ class AbaTransferencia(QWidget):
                 self.quantidade.value()
             )
             QMessageBox.information(
-                self, "Sucesso",
+                self,
+                "Sucesso",
                 "Transferência realizada com sucesso."
             )
         except EstoqueError as erro:
-            QMessageBox.warning(self, "Erro", str(erro))
+            QMessageBox.warning(
+                self,
+                "Erro", str(erro))

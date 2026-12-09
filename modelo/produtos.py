@@ -2,6 +2,10 @@
 
 from decimal import Decimal, InvalidOperation
 
+from .excecoes import (
+    DadosInvalidosError,
+    EstoqueInsuficienteError
+)
 
 class Produto:
     """Produto identificado por um código único."""
@@ -21,7 +25,7 @@ class Produto:
     @staticmethod
     def _validar_texto(valor: str, campo: str) -> str:
         if not isinstance(valor, str) or not valor.strip():
-            raise ValueError(f"O {campo} não pode ficar vazio.")
+            raise DadosInvalidosError(f"O {campo} não pode ficar vazio.")
         return valor.strip()
 
     @property
@@ -43,7 +47,7 @@ class Produto:
     @descricao.setter
     def descricao(self, valor: str) -> None:
         if not isinstance(valor, str):
-            raise ValueError("A descrição deve ser um texto.")
+            raise DadosInvalidosError("A descrição deve ser um texto.")
         self._descricao = valor.strip()
 
     @property
@@ -52,14 +56,20 @@ class Produto:
 
     @valor.setter
     def valor(self, valor: Decimal | int | float) -> None:
-        if isinstance(valor, bool):
-            raise ValueError("O valor deve ser um número não negativo.")
+        if isinstance(valor, bool) or not isinstance(valor, (Decimal, int, float)):
+            raise DadosInvalidosError(
+                "O valor deve ser um número não negativo."
+    )
         try:
             valor_decimal = Decimal(str(valor))
-        except (InvalidOperation, ValueError):
-            raise ValueError("O valor deve ser um número não negativo.") from None
+        except (InvalidOperation, TypeError, ValueError):
+            raise DadosInvalidosError(
+                "O valor deve ser um número não negativo."
+            ) from None
         if not valor_decimal.is_finite() or valor_decimal < 0:
-            raise ValueError("O valor deve ser um número não negativo.")
+            raise DadosInvalidosError(
+                "O valor deve ser um número não negativo."
+                )
         self._valor = valor_decimal
 
     def __eq__(self, outro: object) -> bool:
@@ -79,24 +89,24 @@ class ItemEstoque:
 
     def __init__(self, produto: Produto, quantidade: int = 0) -> None:
         if not isinstance(produto, Produto):
-            raise TypeError("O item de estoque deve estar associado a um Produto.")
+            raise DadosInvalidosError("O item de estoque deve estar associado a um Produto.")
         self._produto = produto
         self._quantidade = self._validar_quantidade(quantidade)
 
     @staticmethod
     def _validar_quantidade(quantidade: int) -> int:
         if isinstance(quantidade, bool) or not isinstance(quantidade, int):
-            raise ValueError("A quantidade deve ser um número inteiro.")
+            raise DadosInvalidosError("A quantidade deve ser um número inteiro.")
         if quantidade < 0:
-            raise ValueError("A quantidade inicial não pode ser negativa.")
+            raise DadosInvalidosError("A quantidade inicial não pode ser negativa.")
         return quantidade
 
     @staticmethod
     def _validar_movimentacao(quantidade: int) -> int:
         if isinstance(quantidade, bool) or not isinstance(quantidade, int):
-            raise ValueError("A quantidade deve ser um número inteiro.")
+            raise DadosInvalidosError("A quantidade deve ser um número inteiro.")
         if quantidade <= 0:
-            raise ValueError("A quantidade deve ser maior que zero.")
+            raise DadosInvalidosError("A quantidade deve ser maior que zero.")
         return quantidade
 
     @property
@@ -112,10 +122,10 @@ class ItemEstoque:
         self._quantidade += self._validar_movimentacao(quantidade)
 
     def remover(self, quantidade: int) -> None:
-        """Remove uma quantidade disponível ou mantém o estoque inalterado."""
+        """Remove uma quantidade do estoque, desde que haja saldo suficiente."""
         quantidade_validada = self._validar_movimentacao(quantidade)
         if quantidade_validada > self._quantidade:
-            raise ValueError(
+            raise EstoqueInsuficienteError(
                 f"Estoque insuficiente de {self.produto.nome}: "
                 f"disponível {self.quantidade}, solicitado {quantidade_validada}."
             )

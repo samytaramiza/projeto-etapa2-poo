@@ -1,7 +1,10 @@
 from abc import ABC, abstractmethod
 
-from modelo.excecoes import (DadosInvalidosError, EstoqueInsuficienteError,
-                             FilialSemMatrizError)
+from modelo.excecoes import (
+    DadosInvalidosError,
+    EstoqueInsuficienteError,
+    FilialSemMatrizError
+)
 from modelo.produtos import Produto, ItemEstoque
 
 
@@ -11,7 +14,7 @@ class Unidade(ABC):
         self.endereco = endereco
         self._tipo = tipo
         # itens em estoque: {produto: ItemEstoque}
-        self._itens: dict = {}
+        self._itens: dict[Produto, ItemEstoque] = {}
 
     @property
     def nome(self) -> str:
@@ -19,7 +22,7 @@ class Unidade(ABC):
 
     @nome.setter
     def nome(self, valor: str) -> None:
-        if not valor.strip():
+        if not isinstance(valor, str) or not valor.strip():
             raise DadosInvalidosError("O nome da unidade não pode ficar vazio.")
         self._nome = valor.strip()
 
@@ -29,7 +32,7 @@ class Unidade(ABC):
 
     @endereco.setter
     def endereco(self, valor: str) -> None:
-        if not valor.strip():
+        if not isinstance(valor, str) or not valor.strip():
             raise DadosInvalidosError("O endereço da unidade não pode ficar vazio.")
         self._endereco = valor.strip()
 
@@ -64,8 +67,8 @@ class Unidade(ABC):
         return self._itens[produto].quantidade
 
     # produtos e quantidades só desta unidade: {produto: quantidade}
-    def estoque_proprio(self) -> dict:
-        estoque = {}
+    def estoque_proprio(self) -> dict[Produto, int]:
+        estoque: dict[Produto, int] = {}
         for produto, item in self._itens.items():
             if item.quantidade > 0:
                 estoque[produto] = item.quantidade
@@ -73,7 +76,7 @@ class Unidade(ABC):
 
     # a matriz soma as filiais; a filial só o seu
     @abstractmethod
-    def estoque_consolidado(self) -> dict:
+    def estoque_consolidado(self) -> dict[Produto, int]:
         pass
 
     # diz se esta unidade pode transferir para o destino
@@ -93,24 +96,40 @@ class Unidade(ABC):
 class Matriz(Unidade):
     def __init__(self, nome: str, endereco: str) -> None:
         super().__init__(nome, endereco, "Matriz")
-        self._filiais: list = []
+        self._filiais: list["Filial"] = []
 
     # cópia da lista de filiais vinculadas
     @property
-    def filiais(self) -> list:
+    def filiais(self) -> list["Filial"]:
         return list(self._filiais)
 
     def adicionar_filial(self, filial: 'Filial') -> None:
+        if not isinstance(filial, Filial):
+            raise DadosInvalidosError("Filial inválida.")
+
+        if filial.matriz is not self:
+            raise DadosInvalidosError(
+                "A filial não pertence a esta matriz."
+        )
+
         if filial not in self._filiais:
             self._filiais.append(filial)
 
     def remover_filial(self, filial: 'Filial') -> None:
-        if filial not in self._filiais:
-            raise DadosInvalidosError("A filial não pertence a esta matriz.")
+        if not isinstance(filial, Filial):
+            raise DadosInvalidosError(
+                "A filial não pertence a esta matriz."
+        )
+
+        if filial not in self._filiais or filial.matriz is not self:
+            raise DadosInvalidosError(
+                "A filial não pertence a esta matriz."
+        )
+
         self._filiais.remove(filial)
 
     # estoque da matriz somado ao estoque de todas as filiais
-    def estoque_consolidado(self) -> dict:
+    def estoque_consolidado(self) -> dict[Produto, int]:
         total = self.estoque_proprio()
         for filial in self._filiais:
             for produto, qtd in filial.estoque_consolidado().items():
@@ -132,7 +151,15 @@ class Matriz(Unidade):
 class Filial(Unidade):
     def __init__(self, nome: str, endereco: str, matriz: Matriz) -> None:
         if matriz is None:
-            raise FilialSemMatrizError("Toda filial deve estar vinculada a uma matriz.")
+            raise FilialSemMatrizError(
+                "Uma filial deve estar vinculada a uma matriz."
+            )
+
+        if not isinstance(matriz, Matriz):
+            raise DadosInvalidosError(
+                "A matriz responsável deve ser uma instância de Matriz."
+            )
+
         super().__init__(nome, endereco, "Filial")
         self._matriz = matriz
         matriz.adicionar_filial(self)
@@ -142,7 +169,7 @@ class Filial(Unidade):
         return self._matriz
 
     # a filial consolida só o seu estoque
-    def estoque_consolidado(self) -> dict:
+    def estoque_consolidado(self) -> dict[Produto, int]:
         return self.estoque_proprio()
 
     # a filial transfere para a sua matriz ou para outra filial da mesma matriz

@@ -5,8 +5,6 @@ from PySide6.QtWidgets import (
     QMessageBox
 )
 
-from modelo.unidades import Matriz
-
 
 class AbaConsulta(QWidget):
     def __init__(self, rede):
@@ -33,7 +31,9 @@ class AbaConsulta(QWidget):
         self.tabela.setHorizontalHeaderLabels(
             ["Código", "Produto", "Quantidade"]
         )
-
+        self.tabela.setEditTriggers(
+            QTableWidget.EditTrigger.NoEditTriggers
+)
         layout.addWidget(self.tabela)
 
         self.atualizar_unidades()
@@ -44,6 +44,8 @@ class AbaConsulta(QWidget):
         for unidade in self.rede.unidades:
             self.unidade.addItem(unidade.nome, unidade)
 
+        self.tabela.setRowCount(0)
+
     def consultar(self):
         unidade = self.unidade.currentData()
 
@@ -53,10 +55,7 @@ class AbaConsulta(QWidget):
             )
             return
 
-        if isinstance(unidade, Matriz):
-            estoque = unidade.estoque_consolidado()
-        else:
-            estoque = unidade.estoque_proprio()
+        estoque = unidade.estoque_consolidado()
 
         self.tabela.setRowCount(len(estoque))
 
@@ -73,7 +72,5 @@ class AbaConsulta(QWidget):
 
             self.tabela.setItem(
                 linha, 2,
-                QTableWidgetItem(str(item.quantidade)
-                                 if hasattr(item, "quantidade")
-                                 else str(item))
+                QTableWidgetItem(str(item))
             )
