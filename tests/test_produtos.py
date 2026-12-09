@@ -2,8 +2,9 @@ from decimal import Decimal
 
 import pytest # type: ignore
 
-from modelo.produtos import ItemEstoque, Produto
+from modelo.excecoes import (DadosInvalidosError, EstoqueInsuficienteError)
 
+from modelo.produtos import ItemEstoque, Produto
 
 def criar_produto(
     codigo: str = "P001",
@@ -25,13 +26,13 @@ def test_produto_normaliza_textos_e_converte_valor_para_decimal() -> None:
 
 @pytest.mark.parametrize("nome", ["", " ", None])
 def test_produto_rejeita_nome_vazio(nome: str | None) -> None:
-    with pytest.raises(ValueError, match="nome"):
+    with pytest.raises(DadosInvalidosError, match="nome"):
         criar_produto(nome=nome)  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize("valor", [-1, float("nan"), float("inf"), True, "abc"])
 def test_produto_rejeita_valor_invalido(valor: object) -> None:
-    with pytest.raises(ValueError, match="valor"):
+    with pytest.raises(DadosInvalidosError, match="valor"):
         criar_produto(valor=valor)  # type: ignore[arg-type]
 
 
@@ -43,9 +44,9 @@ def test_produto_valida_atualizacoes_por_propriedade() -> None:
     assert produto.nome == "Agenda"
     assert produto.valor == Decimal("0")
 
-    with pytest.raises(ValueError, match="nome"):
+    with pytest.raises(DadosInvalidosError, match="nome"):
         produto.nome = " "
-    with pytest.raises(ValueError, match="valor"):
+    with pytest.raises(DadosInvalidosError, match="valor"):
         produto.valor = Decimal("-0.01")
 
 
@@ -78,7 +79,7 @@ def test_item_estoque_adiciona_e_remove_quantidades() -> None:
 def test_item_estoque_nao_altera_quantidade_se_remocao_exceder_saldo() -> None:
     item = ItemEstoque(criar_produto(), 2)
 
-    with pytest.raises(ValueError, match="Estoque insuficiente"):
+    with pytest.raises(EstoqueInsuficienteError, match="Estoque insuficiente"):
         item.remover(3)
 
     assert item.quantidade == 2
@@ -88,10 +89,10 @@ def test_item_estoque_nao_altera_quantidade_se_remocao_exceder_saldo() -> None:
 def test_movimentacao_rejeita_quantidade_invalida(quantidade: object) -> None:
     item = ItemEstoque(criar_produto(), 2)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(DadosInvalidosError):
         item.adicionar(quantidade)  # type: ignore[arg-type]
 
 
 def test_item_estoque_nao_aceita_saldo_inicial_negativo() -> None:
-    with pytest.raises(ValueError, match="inicial"):
+    with pytest.raises(DadosInvalidosError, match="inicial"):
         ItemEstoque(criar_produto(), -1)

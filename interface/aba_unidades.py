@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (
 )
 
 from modelo.unidades import Matriz, Filial
-
+from modelo.excecoes import EstoqueError
 
 class AbaUnidades(QWidget):
     def __init__(self, rede):
@@ -61,6 +61,10 @@ class AbaUnidades(QWidget):
         self.tabela.setHorizontalHeaderLabels(
             ["Nome", "Endereço", "Tipo"]
         )
+
+        self.tabela.setEditTriggers(
+            QTableWidget.EditTrigger.NoEditTriggers
+)
 
         layout.addWidget(self.tabela)
 
@@ -122,13 +126,6 @@ class AbaUnidades(QWidget):
 
                 unidade = Filial(nome, endereco, matriz)
 
-            if not hasattr(self.rede, "adicionar_unidade"):
-                QMessageBox.information(
-                    self, "Integração pendente",
-                    "O cadastro depende do método "
-                    "adicionar_unidade() no arquivo rede.py."
-                )
-                return
 
             self.rede.adicionar_unidade(unidade)
 
@@ -142,7 +139,7 @@ class AbaUnidades(QWidget):
                 self, "Sucesso", "Unidade cadastrada."
             )
 
-        except Exception as erro:
+        except EstoqueError as erro:
             QMessageBox.warning(self, "Erro", str(erro))
 
     def remover_unidade(self):
@@ -156,14 +153,6 @@ class AbaUnidades(QWidget):
             return
 
         unidade = self.rede.unidades[linha]
-
-        if not hasattr(self.rede, "remover_unidade"):
-            QMessageBox.information(
-                self, "Integração pendente",
-                "A exclusão depende do método "
-                "remover_unidade() no arquivo rede.py."
-            )
-            return
 
         try:
             if not unidade.pode_ser_excluida():
@@ -182,5 +171,5 @@ class AbaUnidades(QWidget):
                 self, "Sucesso", "Unidade excluída."
             )
 
-        except Exception as erro:
+        except EstoqueError as erro:
             QMessageBox.warning(self, "Erro", str(erro))

@@ -28,6 +28,10 @@ class AbaHistorico(QWidget):
             "Data e hora"
         ])
 
+        self.tabela.setEditTriggers(
+            QTableWidget.EditTrigger.NoEditTriggers
+)
+
         layout.addWidget(self.tabela)
 
         self.atualizar_historico()

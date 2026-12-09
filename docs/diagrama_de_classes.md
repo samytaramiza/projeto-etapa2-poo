@@ -1,9 +1,6 @@
-
 # Diagrama de Classes
 
-O diagrama apresenta a estrutura do sistema de gerenciamento
-de estoque, incluindo suas classes, atributos, métodos e
-relacionamentos.
+O diagrama apresenta a estrutura do sistema de gerenciamento de estoque, incluindo suas classes, atributos, métodos e relacionamentos.
 
 ## Diagrama completo
 
@@ -20,6 +17,10 @@ relacionamentos.
 ## Hierarquia de exceções
 
 EstoqueError é a classe-base das exceções específicas do sistema:
-DadosInvalidosError, EstoqueInsuficienteError,
-ExclusaoNaoPermitidaError, FilialSemMatrizError,
-ProdutoNaoEncontradoError e TransferenciaInvalidaError.
+
+- DadosInvalidosError;
+- EstoqueInsuficienteError;
+- ExclusaoNaoPermitidaError;
+- FilialSemMatrizError;
+- ProdutoNaoEncontradoError;
+- TransferenciaInvalidaError.

@@ -53,10 +53,10 @@ class Rede:
 
         if isinstance(unidade, Filial):
             if unidade.matriz not in self._unidades:
+                unidade.matriz.remover_filial(unidade)
                 raise DadosInvalidosError(
                     "Cadastre primeiro a matriz."
                 )
-
         self._unidades.append(unidade)
 
     # Exclui uma unidade, respeitando as regras.

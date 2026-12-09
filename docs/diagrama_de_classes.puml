@@ -1,0 +1,174 @@
+
+@startuml
+title Diagrama de Classes - Sistema de Gerenciamento de Estoque
+
+left to right direction
+
+' ==========================================
+' CONFIGURAÇÕES VISUAIS
+' ==========================================
+skinparam dpi 180
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam nodesep 35
+skinparam ranksep 40
+skinparam defaultFontSize 11
+skinparam classFontSize 12
+skinparam packageFontSize 13
+skinparam ArrowColor #555555
+skinparam ClassBorderColor #555555
+
+hide empty members
+
+' ==========================================
+' PRODUTOS E ESTOQUE
+' ==========================================
+
+package "Produtos e Estoque" {
+
+    class Produto {
+        - _codigo: str
+        - _nome: str
+        - _descricao: str
+        - _valor: Decimal
+        --
+        - _validar_texto(valor: str, campo: str): str
+        + __eq__(outro: object): bool
+        + __hash__(): int
+        + __str__(): str
+    }
+
+    class ItemEstoque {
+        - _produto: Produto
+        - _quantidade: int
+        --
+        - _validar_quantidade(quantidade: int): int
+        - _validar_movimentacao(quantidade: int): int
+        + adicionar(quantidade: int): None
+        + remover(quantidade: int): None
+    }
+
+    ItemEstoque "0..*" --> "1" Produto : produto
+}
+
+' ==========================================
+' UNIDADES
+' ==========================================
+
+package "Unidades" {
+
+    abstract class Unidade {
+        - _nome: str
+        - _endereco: str
+        - _tipo: str
+        - _itens: dict[Produto, ItemEstoque]
+        --
+        + entrada(produto: Produto, qtd: int): None
+        + retirar(produto: Produto, qtd: int): None
+        + quantidade_de(produto: Produto): int
+        + estoque_proprio(): dict[Produto, int]
+        {abstract} + estoque_consolidado(): dict[Produto, int]
+        {abstract} + pode_transferir_para(destino: Unidade): bool
+        {abstract} + pode_ser_excluida(): bool
+        + __str__(): str
+    }
+
+    class Matriz {
+        - _filiais: list[Filial]
+        --
+        + adicionar_filial(filial: Filial): None
+        + remover_filial(filial: Filial): None
+        + estoque_consolidado(): dict[Produto, int]
+        + pode_transferir_para(destino: Unidade): bool
+        + pode_ser_excluida(): bool
+    }
+
+    class Filial {
+        - _matriz: Matriz
+        --
+        + estoque_consolidado(): dict[Produto, int]
+        + pode_transferir_para(destino: Unidade): bool
+        + pode_ser_excluida(): bool
+    }
+
+    Unidade <|-- Matriz
+    Unidade <|-- Filial
+
+    Matriz "1" o-- "0..*" Filial : filiais
+    Unidade "1" *-- "0..*" ItemEstoque : itens
+}
+
+' ==========================================
+' GERENCIAMENTO DA REDE
+' ==========================================
+
+package "Gerenciamento da Rede" {
+
+    class Rede {
+        - _unidades: list[Unidade]
+        - _produtos: list[Produto]
+        - _historico: list[Transferencia]
+        --
+        + adicionar_unidade(unidade: Unidade): None
+        + remover_unidade(unidade: Unidade): None
+        + adicionar_produto(produto: Produto): None
+        + remover_produto(produto: Produto): None
+        + registrar_entrada(unidade: Unidade, produto: Produto, quantidade: int): None
+        + transferir(origem: Unidade, destino: Unidade, produto: Produto, quantidade: int): Transferencia
+    }
+
+    class Transferencia <<dataclass, frozen>> {
+        + produto: Produto
+        + quantidade: int
+        + origem: Unidade
+        + destino: Unidade
+        + data_hora: datetime
+    }
+
+    Rede "1" --> "0..*" Unidade : unidades
+    Rede "1" --> "0..*" Produto : produtos
+    Rede "1" --> "0..*" Transferencia : histórico
+
+    Transferencia "0..*" --> "1" Produto : produto
+    Transferencia "0..*" --> "1" Unidade : origem
+    Transferencia "0..*" --> "1" Unidade : destino
+}
+
+' ==========================================
+' HIERARQUIA DE EXCEÇÕES
+' ==========================================
+
+package "Hierarquia de Exceções" {
+
+    class Exception <<Python>>
+    class EstoqueError
+
+    class EstoqueInsuficienteError
+    class TransferenciaInvalidaError
+    class ProdutoNaoEncontradoError
+    class FilialSemMatrizError
+    class DadosInvalidosError
+    class ExclusaoNaoPermitidaError
+
+    Exception <|-- EstoqueError
+
+    EstoqueError <|-- EstoqueInsuficienteError
+    EstoqueError <|-- TransferenciaInvalidaError
+    EstoqueError <|-- ProdutoNaoEncontradoError
+    EstoqueError <|-- FilialSemMatrizError
+    EstoqueError <|-- DadosInvalidosError
+    EstoqueError <|-- ExclusaoNaoPermitidaError
+}
+
+' ==========================================
+' POSICIONAMENTO DOS BLOCOS
+' ==========================================
+
+Rede -[hidden]right-> Unidade
+Unidade -[hidden]right-> Produto
+Produto -[hidden]down-> EstoqueError
+Rede -[hidden]down-> Transferencia
+
+@enduml

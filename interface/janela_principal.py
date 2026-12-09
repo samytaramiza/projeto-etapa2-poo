@@ -54,6 +54,7 @@ class JanelaPrincipal(QMainWindow):
     
     def criar_abas(self):
         self.aba_unidades = AbaUnidades(self.rede)
+        self.aba_produtos = AbaProdutos(self.rede)
         self.aba_consulta = AbaConsulta(self.rede)
         self.aba_historico = AbaHistorico(self.rede)
 
@@ -62,9 +63,15 @@ class JanelaPrincipal(QMainWindow):
         self.aba_transferencia = AbaTransferencia(self.rede)
 
         self.abas.addTab(self.aba_unidades, "Unidades")
-        self.abas.addTab(AbaProdutos(), "Produtos")
+        self.abas.addTab(self.aba_produtos, "Produtos")
         self.abas.addTab(self.aba_entrada, "Entrada")
         self.abas.addTab(self.aba_transferencia, "Transferência")
         self.abas.addTab(self.aba_consulta, "Consulta")
         self.abas.addTab(self.aba_historico, "Histórico")
+        self.abas.currentChanged.connect(self.atualizar_listas)
 
+    def atualizar_listas(self, indice):
+        self.aba_entrada.atualizar_listas()
+        self.aba_transferencia.atualizar_listas()
+        self.aba_consulta.atualizar_unidades()
+        self.aba_historico.atualizar_historico()
